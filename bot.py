@@ -13,7 +13,6 @@ claude = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
 
 # Cooldown tracking (prevent spam)
 last_response = {}
-responded_messages = set()  # Track messages we've already responded to
 COOLDOWN_SECONDS = 30
 
 SYSTEM_PROMPT = """You are Ratatoskr, the mischievous squirrel from Norse mythology. You run up and down Yggdrasil twisting messages to stir up trouble between the eagle and serpent.
@@ -88,8 +87,9 @@ async def on_raw_reaction_add(payload):
     if message.author.bot:
         return
     
-    # Don't respond to same message twice
-    if message.id in responded_messages:
+    # Only respond if this is the first squirrel reaction
+    squirrel_reaction = discord.utils.get(message.reactions, emoji=SQUIRREL_EMOJI)
+    if squirrel_reaction and squirrel_reaction.count > 1:
         return
     
     # Check cooldown for this channel
@@ -115,7 +115,6 @@ async def on_raw_reaction_add(payload):
             
             reply = response.content[0].text
             await message.reply(reply, mention_author=False)
-            responded_messages.add(message.id)
             
     except Exception as e:
         print(f"Error: {e}")
