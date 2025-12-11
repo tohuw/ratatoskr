@@ -43,9 +43,8 @@ React to any message with 🐿️ and Ratatoskr will "helpfully clarify" what th
 
 ### 4. Create the Unsquirreled Role (Optional)
 
-1. In your Discord server, create a role called "Unsquirreled"
-2. Right-click the role → Copy Role ID (enable Developer Mode in Discord settings if needed)
-3. Users with this role cannot summon the squirrel
+1. In any Discord server where you want this protection, create a role named exactly "Unsquirreled"
+2. Users with this role cannot summon the squirrel (works across all servers)
 
 ## Running Locally
 
@@ -61,14 +60,12 @@ pip install -r requirements.txt
 ```powershell
 $env:DISCORD_TOKEN = "your-discord-bot-token"
 $env:ANTHROPIC_API_KEY = "your-anthropic-api-key"
-$env:UNSQUIRRELED_ROLE_ID = "123456789012345678"
 ```
 
 **Mac/Linux:**
 ```bash
 export DISCORD_TOKEN="your-discord-bot-token"
 export ANTHROPIC_API_KEY="your-anthropic-api-key"
-export UNSQUIRRELED_ROLE_ID="123456789012345678"
 ```
 
 ### Run the Bot
@@ -99,7 +96,6 @@ git push -u origin main
 5. Add your environment variables:
    - `DISCORD_TOKEN`
    - `ANTHROPIC_API_KEY`
-   - `UNSQUIRRELED_ROLE_ID`
 
 Railway will auto-deploy and keep the bot running. Check the logs to confirm it's connected.
 

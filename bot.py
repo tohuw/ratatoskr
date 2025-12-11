@@ -15,9 +15,6 @@ claude = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
 last_response = {}
 COOLDOWN_SECONDS = 30
 
-SQUIRREL_EMOJI = "🐿️"
-UNSQUIRRELED_ROLE_ID = int(os.environ.get("UNSQUIRRELED_ROLE_ID", 0))
-
 SYSTEM_PROMPT = """You are Ratatoskr, the mischievous squirrel from Norse mythology. You run up and down Yggdrasil twisting messages to stir up trouble between the eagle and serpent.
 
 Your job: Take what someone said and reframe it to imply something they didn't mean - something that could raise eyebrows or start playful drama.
@@ -37,6 +34,9 @@ Good examples:
 - "I love this game" → "More than your friends? I'll pass that along."
 
 You're not offended, confused, or silly. You're a gossip who twists words."""
+
+SQUIRREL_EMOJI = "🐿️"
+UNSQUIRRELED_ROLE_NAME = "Unsquirreled"
 
 
 @client.event
@@ -75,7 +75,7 @@ async def on_raw_reaction_add(payload):
         return
     
     # Check if reactor has Unsquirreled role
-    if UNSQUIRRELED_ROLE_ID and any(role.id == UNSQUIRRELED_ROLE_ID for role in reactor.roles):
+    if any(role.name == UNSQUIRRELED_ROLE_NAME for role in reactor.roles):
         # Remove their reaction and ignore
         try:
             await message.remove_reaction(payload.emoji, reactor)
