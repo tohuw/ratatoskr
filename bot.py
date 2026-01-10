@@ -16,10 +16,11 @@ last_response = {}
 COOLDOWN_SECONDS = 30
 
 # Clip feature configuration
-LIVE_ALERTS_CHANNEL_ID = int(os.environ.get("LIVE_ALERTS_CHANNEL_ID", 0))
+LIVE_ALERTS_CHANNEL_ID = int(os.environ.get("LIVE_ALERTS_CHANNEL_ID", 0))  # For watching clip announcements
 CLIP_CHANNEL_ID = int(os.environ.get("CLIP_CHANNEL_ID", 0))
 STREAMER_NAME = "ÓÐINNSAUGA"
 MAX_STREAM_AGE_HOURS = 12
+CLIP_ANNOUNCEMENT_TRIGGER = "A new clip has been posted to "
 
 # Role that can control stream start time
 STREAM_CONTROL_ROLE_ID = int(os.environ.get("STREAM_CONTROL_ROLE_ID", 0))
@@ -92,7 +93,12 @@ async def on_ready():
 async def on_message(message):
     global stream_start_time
     
-    # Ignore bot messages
+    # Check for clip announcements in live-alerts (from bots)
+    if message.channel.id == LIVE_ALERTS_CHANNEL_ID and CLIP_ANNOUNCEMENT_TRIGGER in message.content:
+        await handle_clip_announcement(message)
+        return
+    
+    # Ignore bot messages for everything else
     if message.author.bot:
         return
     
@@ -210,6 +216,24 @@ async def handle_brb(message):
         await message.channel.send(response.content[0].text)
     except Exception as e:
         print(f"BRB response error: {e}")
+
+
+async def handle_clip_announcement(message):
+    """Handle clip posted announcements in live-alerts - take credit for the clip"""
+    try:
+        prompt = f"A new clip from {STREAMER_NAME}'s stream was just posted and announced. Take credit for it - remind everyone that without YOUR diligent timestamp logging, this clip never would have existed. Be insufferably smug about your contribution. One or two sentences max."
+        
+        response = claude.messages.create(
+            model="claude-sonnet-4-20250514",
+            max_tokens=100,
+            system=SYSTEM_PROMPT,
+            messages=[
+                {"role": "user", "content": prompt}
+            ]
+        )
+        await message.reply(response.content[0].text, mention_author=False)
+    except Exception as e:
+        print(f"Clip announcement response error: {e}")
 
 
 async def handle_clip_command(message):

@@ -123,8 +123,9 @@ This pretends the stream started exactly 1 hour ago and posts to #clip-this with
 | `DISCORD_TOKEN` | Yes | Your Discord bot token |
 | `ANTHROPIC_API_KEY` | Yes | Your Anthropic API key |
 | `CLIP_CHANNEL_ID` | No | Channel ID where clip logs should be posted |
+| `LIVE_ALERTS_CHANNEL_ID` | No | Channel ID to watch for clip announcements (squirrel takes credit) |
 | `CLIP_TEST_ROLE_ID` | No | Role ID that can use the !cliptest command |
-| `STREAM_CONTROL_ROLE_ID` | No | Role ID that can use @Ratatoskr Stream Started/Ended commands |
+| `STREAM_CONTROL_ROLE_ID` | No | Role ID that can use !streamstart, !streamend, !brb commands |
 | `EXTRA_SALTY_ROLE_IDS` | No | Comma-separated role IDs that get roasted extra hard for lazy clips |
 
 ## Running Locally
