@@ -102,8 +102,8 @@ async def on_message(message):
     if message.author.bot:
         return
     
-    # Check for !streamstart command
-    if message.content.strip().lower() == "!streamstart":
+    # Check for !streamstart command (with or without time parameter)
+    if message.content.strip().lower().startswith("!streamstart"):
         await handle_stream_start(message)
         return
     
@@ -127,7 +127,7 @@ async def on_message(message):
 
 
 async def handle_stream_start(message):
-    """Handle !streamstart command"""
+    """Handle !streamstart command, optionally with a UTC time parameter"""
     global stream_start_time
     
     # Check if user has the authorized role
@@ -136,6 +136,42 @@ async def handle_stream_start(message):
         return
     
     was_already_streaming = stream_start_time is not None
+    
+    # Check for time parameter: !streamstart HH:MM:SS
+    parts = message.content.strip().split()
+    if len(parts) > 1:
+        time_str = parts[1]
+        try:
+            # Parse HH:MM:SS
+            time_parts = time_str.split(":")
+            if len(time_parts) == 3:
+                hours, minutes, seconds = int(time_parts[0]), int(time_parts[1]), int(time_parts[2])
+                # Build datetime for today at that UTC time
+                now = datetime.now(timezone.utc)
+                stream_start_time = now.replace(hour=hours, minute=minutes, second=seconds, microsecond=0)
+                # If that time is in the future, assume it was yesterday
+                if stream_start_time > now:
+                    stream_start_time = stream_start_time - timedelta(days=1)
+                await message.add_reaction("🎬")
+                
+                # Snarky confirmation for manual time set
+                try:
+                    prompt = f"The streamer {STREAMER_NAME} just set their stream start time to {time_str} UTC (they're recovering from a bot restart or something). Give a brief, sarcastic acknowledgment about having to be told what time it is. One sentence max."
+                    response = claude.messages.create(
+                        model="claude-sonnet-4-20250514",
+                        max_tokens=100,
+                        system=SYSTEM_PROMPT,
+                        messages=[{"role": "user", "content": prompt}]
+                    )
+                    await message.channel.send(response.content[0].text)
+                except Exception as e:
+                    print(f"Stream start response error: {e}")
+                return
+        except (ValueError, IndexError):
+            await message.add_reaction("❓")
+            return
+    
+    # No time parameter - use current time
     stream_start_time = datetime.now(timezone.utc)
     await message.add_reaction("🎬")
     

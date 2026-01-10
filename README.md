@@ -45,6 +45,12 @@ Users with the authorized role can control stream timing:
 ```
 Reacts with 🎬, gives a snarky acknowledgment, and starts tracking clip timestamps from that moment. Add this to your Stream Deck start sequence!
 
+**Start tracking with specific time (for recovery):**
+```
+!streamstart 20:04:56
+```
+Sets the stream start time to that UTC time (useful if bot restarted mid-stream and you need to restore the correct offset).
+
 **Be right back:**
 ```
 !brb
