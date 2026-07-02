@@ -9,6 +9,7 @@ intents.message_content = True
 intents.reactions = True
 intents.members = True  # Needed to check roles
 client = discord.Client(intents=intents)
+MODEL = "claude-sonnet-5"
 claude = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
 
 # Cooldown tracking (prevent spam)
@@ -158,7 +159,8 @@ async def handle_stream_start(message):
                 try:
                     prompt = f"The streamer {STREAMER_NAME} just set their stream start time to {time_str} UTC (they're recovering from a bot restart or something). Give a brief, sarcastic acknowledgment about having to be told what time it is. One sentence max."
                     response = claude.messages.create(
-                        model="claude-sonnet-4-20250514",
+                        model=MODEL,
+                        thinking={"type": "disabled"},
                         max_tokens=100,
                         system=SYSTEM_PROMPT,
                         messages=[{"role": "user", "content": prompt}]
@@ -183,7 +185,8 @@ async def handle_stream_start(message):
             prompt = f"The streamer {STREAMER_NAME} just started their stream with !streamstart. Give a brief, sarcastic acknowledgment that you're now tracking clip timestamps. One sentence max."
         
         response = claude.messages.create(
-            model="claude-sonnet-4-20250514",
+            model=MODEL,
+            thinking={"type": "disabled"},
             max_tokens=100,
             system=SYSTEM_PROMPT,
             messages=[
@@ -216,7 +219,8 @@ async def handle_stream_end(message):
             prompt = f"The streamer {STREAMER_NAME} used !streamend but there wasn't even a stream running. Mock them for ending something that didn't exist. One sentence max."
         
         response = claude.messages.create(
-            model="claude-sonnet-4-20250514",
+            model=MODEL,
+            thinking={"type": "disabled"},
             max_tokens=100,
             system=SYSTEM_PROMPT,
             messages=[
@@ -242,7 +246,8 @@ async def handle_brb(message):
         prompt = f"The streamer {STREAMER_NAME} just stepped away (BRB). Announce to chat that they'll be right back, in your usual sarcastic manner. Maybe speculate about where they went, mock them for abandoning their viewers, or make a joke about what they're probably doing. Keep it brief - one or two sentences max."
         
         response = claude.messages.create(
-            model="claude-sonnet-4-20250514",
+            model=MODEL,
+            thinking={"type": "disabled"},
             max_tokens=100,
             system=SYSTEM_PROMPT,
             messages=[
@@ -260,7 +265,8 @@ async def handle_clip_announcement(message):
         prompt = f"A new clip from {STREAMER_NAME}'s stream was just posted and announced. Take credit for it - remind everyone that without YOUR diligent timestamp logging, this clip never would have existed. Be insufferably smug about your contribution. One or two sentences max."
         
         response = claude.messages.create(
-            model="claude-sonnet-4-20250514",
+            model=MODEL,
+            thinking={"type": "disabled"},
             max_tokens=100,
             system=SYSTEM_PROMPT,
             messages=[
@@ -319,7 +325,8 @@ async def handle_clip_command(message):
     # Get Claude's response
     try:
         response = claude.messages.create(
-            model="claude-sonnet-4-20250514",
+            model=MODEL,
+            thinking={"type": "disabled"},
             max_tokens=200,
             system=SYSTEM_PROMPT,
             messages=[
@@ -377,7 +384,8 @@ async def handle_clip_test_command(message):
     # Get Claude's response
     try:
         response = claude.messages.create(
-            model="claude-sonnet-4-20250514",
+            model=MODEL,
+            thinking={"type": "disabled"},
             max_tokens=200,
             system=SYSTEM_PROMPT,
             messages=[
@@ -459,7 +467,8 @@ async def on_raw_reaction_add(payload):
     try:
         async with channel.typing():
             response = claude.messages.create(
-                model="claude-sonnet-4-20250514",
+                model=MODEL,
+                thinking={"type": "disabled"},
                 max_tokens=150,
                 system=SYSTEM_PROMPT,
                 messages=[
